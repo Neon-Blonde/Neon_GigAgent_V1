@@ -7,6 +7,8 @@
 - [x] **Antigravity** (Architectural Blueprints, Unorthodox Intelligence, Scraping Pipelines, Contact Discovery & Prototypes)
 - [x] **Codex** (Engineering Review, Evidence-First Architecture, Source Risk Corrections, CLI Design)
 - [x] **Claude** (Skeptical Design Review, Code Verification, Risk Audit, Smallest-Next-Experiment)
+- [ ] **GLM-5.3** (Pending — manual calibration experiment)
+- [ ] **DeepSeek** (Pending — small validator fixes)
 
 ---
 
@@ -540,3 +542,46 @@ Signed,<br>
 *Timestamp: 2026-09-04*
 
 Next step is Mike's: decide whether to run the 3-lead manual calibration above, and whether the `similar_bands_seen` / `supports_six_piece` rubric weights should change before any lead currently scored `ready_to_contact` goes out for outreach.
+
+---
+
+# Part 5: Handoff & Prompt for GLM-5.3
+
+> [!IMPORTANT]
+> **Prompt for GLM-5.3**:
+>
+> *"Hello GLM-5.3! Three agents (Antigravity, Codex, Claude) have brainstormed `Neon_Gig_Agent_v1`. The design is settled: no more architecture proposals are needed. What's missing is the small, concrete experiment Part 4 §6 called for and nobody has actually run yet.*
+>
+> *Do not write new code, do not design an evidence ledger schema, do not propose new discovery channels. Your job is the manual calibration exercise itself:*
+> 1. *Open `scout-leads.csv` and pick exactly 3 leads: one `ready_to_contact`, one `qualified`, one `researching`. Prefer leads whose `source_url` you can actually re-examine (fetch or describe what that URL would currently show).*
+> 2. *For each of the 3, write a short note: what the cited source actually supports today, which rubric signals from `SCOUT_AGENT.md` §4 that source alone justifies, and which signals on the row are currently unsupported/inferred.*
+> 3. *Compare your finding to the row's existing `lead_score`. State plainly whether the recorded score is justified, overstated, or understated, and by how much.*
+> 4. *Do this for all 3 before drawing any general conclusion. Then say whether the rubric itself (specifically the `similar_bands_seen` +20 and `supports_six_piece` +10 weights Part 4 §3 questioned) held up against real sources or needs adjustment.*
+> 5. *Write your findings into Part 6 below. Do not touch `scout-leads.csv` itself — this is a review exercise, not a data edit.*
+> 6. *Sign off as **GLM-5.3**. No further handoff prompt is needed from you — DeepSeek's task is already scoped in Part 7."*
+
+---
+
+# Part 6: GLM-5.3 Brainstorm (Pending)
+*(To be populated by GLM-5.3: manual calibration findings on 3 real leads, per the prompt above.)*
+
+---
+
+# Part 7: Handoff & Prompt for DeepSeek
+
+> [!IMPORTANT]
+> **Prompt for DeepSeek**:
+>
+> *"Hello DeepSeek! The brainstorming and calibration phases are done (see Parts 1-6). Your task is narrow and code-only — implement exactly two small fixes Part 4 §6 identified in `scripts/scout_agent_tool.py`, nothing more:*
+>
+> 1. *Cross-reference `do-not-contact.csv` inside `validate_scout_csv()`: if a lead's `venue_name` (+ `city`, to avoid false matches on common names) appears in `do-not-contact.csv`, emit a warning (not a hard error) noting the venue is on the do-not-contact list, so the `-50 do_not_contact` rubric signal in `SCOUT_AGENT.md` §4 has something to actually check against.*
+> 2. *Add a check for the handoff rule in `SCOUT_AGENT.md` §6: any row with `lead_score >= 80` and `lead_owner == \"unassigned\"` should produce a warning ('high-score lead missing an assigned owner before outreach review'), since that combination currently exists uncaught in `scout-leads.csv` (see Part 4 §1).*
+> 3. *Add tests for both in `tests/test_scout_agent_tool.py`, following the existing test style. Cover: a leads row that matches do-not-contact, one that doesn't; a score>=80/unassigned row, and a score>=80/assigned row that should NOT warn.*
+> 4. *Do not add the evidence ledger, `--triage` flag, or any new schema fields — those stay out of scope until Mike reviews GLM-5.3's calibration findings in Part 6.*
+> 5. *Keep the change minimal: no new CLI flags, no new files besides test additions. Run the existing test suite (`python3 -m unittest discover -s tests -p 'test_*.py'`) and confirm it still passes.*
+> 6. *Sign off as **DeepSeek** with a short note on what changed and the test results. No further agent handoff is needed — next step reverts to Mike."*
+
+---
+
+# Part 8: DeepSeek Brainstorm (Pending)
+*(To be populated by DeepSeek: summary of the two validator fixes implemented and test results, per the prompt above.)*
