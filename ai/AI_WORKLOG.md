@@ -7,26 +7,28 @@ Keep it concise. Record project state, meaningful changes, decisions, blockers, 
 ## Current State
 
 Last known status:
-- Agent named **`Neon_Gig_Agent_v1`** (Scout Agent lane for Neon Blonde). Full operational framework, validation tooling, regional dossiers (with Malibu & Calabasas as Priority 1), initial lead seed, and test suite are active and passing.
+- Agent named **`Neon_Gig_Agent_v1`** (Scout Agent lane for Neon Blonde). Repository migrated to `https://github.com/Neon-Blonde/Neon_GigAgent_V1`, tracking 41 California leads (`scout-leads.csv`) with Phase 1 evidence ledger (`evidence/scout-evidence.jsonl`, 102 records), URL liveness checks, and `--triage` CLI (`cac30e9`).
+- On 2026-12-02, `--check-links` ran across all 41 leads (34 `ok`, 7 unhealthy among the original Sept 3 seed). `last_checked` was refreshed to `2026-12-02` for the 3 healthy stale leads (`CAL-001`, `MAL-002`, `SB-002`), leaving the 7 unhealthy URLs flagged for remediation, and `reports/2026-12-02-scout-report.md` was generated.
 
 Current priority:
-- Review top `ready_to_contact` venue prospects (Canyon Club, SOhO SB, Sagebrush Cantina, The Lookout Bar & Grill) with Mike for outreach approval.
+- Assign `lead_owner` (`Mike Miller` or `Alfred Morlaes`) to the 7 unassigned high-score leads (`CAL-001`, `CAL-002`, `MAL-001`, `VC-001`, `SB-001`, `VC-004`, `SB-004`) and remediate the 7 unhealthy source URLs before outreach.
 
 Next recommended action:
-- Review top scored leads in `reports/2026-09-03-scout-report.md` and authorize outreach drafts.
+- Mike to assign owners for the 7 unassigned high-score leads and decide remediation on the 7 flagged/unhealthy URLs (`CAL-002`, `MAL-001`, `VC-001`, `VC-002`, `VC-003`, `SB-001`, `VC-004`) shown in `reports/2026-12-02-scout-report.md` and `--triage`.
 
 Important warnings:
 - Hard rule: Scout leads are prospects only. Outreach, booking commitments, and calendar updates require Mike's explicit approval.
 
 Open questions:
-- None at this time.
+- Owner assignment (`Mike Miller` vs `Alfred Morlaes`) for `CAL-001`, `CAL-002`, `MAL-001`, `VC-001`, `SB-001`, `VC-004`, `SB-004`.
 
 ## Project Facts
 
 - Bot name: `Neon_Gig_Agent_v1`
 - Project owner: Mike Miller
-- Main project folder: `/Volumes/VADER/Projects/Neon_GigAgent`
-- Primary output or deliverable: Qualified venue leads in `scout-leads.csv` and weekly Scout reports
+- Main project folder: `/Volumes/VADER/Projects/008_Neon_GigAgent`
+- GitHub repository: `https://github.com/Neon-Blonde/Neon_GigAgent_V1`
+- Primary output or deliverable: Qualified venue leads in `scout-leads.csv`, append-only evidence in `evidence/scout-evidence.jsonl`, and weekly Scout reports
 - Important external systems: Neon V2 Ecosystem, Booking Pipeline, Venue Agent
 
 ---
@@ -315,6 +317,45 @@ python3 scripts/scout_agent_tool.py scout-leads.csv -> status: "success", 0 warn
 #### Handoff Action
 - Mike formally handed off the project from **Antigravity** to **Codex** on **September 3, 2026 at 9:23 PM PDT**.
 - Next Agent: **Codex** to execute Part 2 of `BRAINSTORMING_SESSION.md`.
+
+### 2026-12-02 - Antigravity Agent (Org Migration, Liveness Refresh & Report)
+
+#### Goal
+- Migrate `origin` remote to `https://github.com/Neon-Blonde/Neon_GigAgent_V1.git`, sync local commits, run live URL liveness checks and triage across all 41 leads, generate a fresh Scout report, and update the worklog.
+
+#### Context Read
+- `ai/AI_WORKLOG.md`
+- `ai/AGENTS.md`
+- `ai/PROJECT_CONTEXT.md`
+- `SCOUT_AGENT.md`
+- `scout-leads.csv`
+- `evidence/scout-evidence.jsonl`
+
+#### Changes Made
+- Repointed git `origin` to `https://github.com/Neon-Blonde/Neon_GigAgent_V1.git` and pushed pending local commits (`5202eb0`, `bf374ef`, `cac30e9`) to `main`.
+- Ran `--check-links --record-evidence evidence/scout-evidence.jsonl` across all 41 leads (appended 41 liveness records, 102 total; 34 `ok`, 2 `not_found`, 1 `server_error`, 2 `network_error`, 1 `blocked_or_bot_wall`, 1 `js_shell_or_empty`).
+- Refreshed `last_checked` to `2026-12-02` in `scout-leads.csv` for the 3 stale leads that returned HTTP 200 `ok` (`CAL-001`, `MAL-002`, `SB-002`); kept `2026-09-03` on the 7 unhealthy URLs (`CAL-002`, `MAL-001`, `VC-001`, `VC-002`, `VC-003`, `SB-001`, `VC-004`).
+- Generated `reports/2026-12-02-scout-report.md` and updated `ai/AI_WORKLOG.md`.
+
+#### Files Touched
+- `evidence/scout-evidence.jsonl`
+- `scout-leads.csv`
+- `reports/2026-12-02-scout-report.md`
+- `ai/AI_WORKLOG.md`
+
+#### Commands Or Checks
+```txt
+git push -u origin main -> synced ec6dbbb..cac30e9 to Neon-Blonde/Neon_GigAgent_V1
+python3 scripts/scout_agent_tool.py --check-links --format json --record-evidence evidence/scout-evidence.jsonl scout-leads.csv -> 41 checked (34 ok, 7 unhealthy)
+python3 scripts/scout_agent_tool.py --triage scout-leads.csv --evidence evidence/scout-evidence.jsonl -> 41 triaged, 11 flagged
+python3 scripts/scout_agent_tool.py --report scout-leads.csv > reports/2026-12-02-scout-report.md
+```
+
+#### Result
+- Repository is synced to `Neon-Blonde/Neon_GigAgent_V1`, liveness evidence is recorded, healthy stale leads are refreshed, and `reports/2026-12-02-scout-report.md` is ready for review.
+
+#### Next Step
+- Mike to assign `lead_owner` (`Mike Miller` or `Alfred Morlaes`) to the 7 unassigned high-score leads (`CAL-001`, `CAL-002`, `MAL-001`, `VC-001`, `SB-001`, `VC-004`, `SB-004`) and decide remediation for the 7 unhealthy URLs.
 
 
 
