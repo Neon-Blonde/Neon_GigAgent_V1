@@ -21,10 +21,13 @@ Neon_GigAgent_V1/
 ├── SCOUT_AGENT_HANDOFF.md         # Context & Agent Handoff
 ├── scout-leads.csv                # Primary Leads Database
 ├── do-not-contact.csv             # Excluded / Blacklisted Venues
+├── evidence/
+│   └── scout-evidence.jsonl       # Append-only evidence ledger
 ├── schemas/
-│   └── scout_leads_schema.json    # JSON Schema definition
+│   ├── scout_leads_schema.json    # JSON Schema definition
+│   └── scout_evidence_schema.json # Evidence JSONL schema definition
 ├── scripts/
-│   └── scout_agent_tool.py        # CLI validator, scorer, and report generator
+│   └── scout_agent_tool.py        # CLI validator, scorer, liveness, triage, and report generator
 ├── regions/                       # Regional dossiers & notes
 │   ├── malibu-calabasas.md        # Priority 1
 │   ├── ventura-county.md          # Priority 1
@@ -47,10 +50,16 @@ python3 scripts/scout_agent_tool.py scout-leads.csv
 # 2. Print summary breakdown
 python3 scripts/scout_agent_tool.py --summary scout-leads.csv
 
-# 3. Generate weekly Scout markdown report
+# 3. Run triage review queue (with evidence sidecar)
+python3 scripts/scout_agent_tool.py --triage scout-leads.csv
+
+# 4. Check public source_url liveness
+python3 scripts/scout_agent_tool.py --check-links scout-leads.csv
+
+# 5. Generate weekly Scout markdown report
 python3 scripts/scout_agent_tool.py --report scout-leads.csv
 
-# 4. Run test suite
+# 6. Run test suite
 python3 -m unittest discover -s tests -p 'test_*.py'
 ```
 

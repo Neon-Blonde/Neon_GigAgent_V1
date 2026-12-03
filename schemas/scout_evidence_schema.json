@@ -1,0 +1,61 @@
+{
+  "format": "jsonl",
+  "description": "Append-only evidence sidecar records for Neon_GigAgent_V1",
+  "required_fields": [
+    "evidence_id",
+    "lead_id",
+    "observed_at",
+    "source_type",
+    "source_url",
+    "signal",
+    "claim",
+    "confidence",
+    "verification_state",
+    "collector"
+  ],
+  "optional_fields": [
+    "excerpt",
+    "http_status",
+    "liveness_state"
+  ],
+  "allowed_confidence": [
+    "high",
+    "medium",
+    "low"
+  ],
+  "allowed_verification_states": [
+    "observed",
+    "field_verified",
+    "inferred",
+    "contradicted",
+    "stale",
+    "unverified"
+  ],
+  "allowed_signals": [
+    "books_live_bands",
+    "similar_bands_seen",
+    "target_region_fit",
+    "clear_booking_contact",
+    "music_style_fit",
+    "supports_six_piece",
+    "high_value_gig_type",
+    "warm_connection_notes",
+    "no_clear_contact",
+    "wrong_music_programming",
+    "too_far",
+    "one_off_no_recurring",
+    "do_not_contact",
+    "url_liveness"
+  ],
+  "allowed_liveness_states": [
+    "ok",
+    "not_found",
+    "server_error",
+    "js_shell_or_empty",
+    "blocked_or_bot_wall",
+    "network_error",
+    "missing_url"
+  ],
+  "evidence_id_format": "EV-{YYYY}-{NNNN}",
+  "date_format": "YYYY-MM-DD or ISO-8601 timestamp"
+}

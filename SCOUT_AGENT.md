@@ -73,12 +73,12 @@ Lead IDs follow the format `{PREFIX}-{NNN}`:
 | Signal | Score Adjustment |
 |---|---|
 | Venue regularly books live bands | +25 |
-| Similar bands have played there | +20 |
+| Similar bands have played there *(requires dated public source URL)* | +20 |
 | Target region fit (Priority 1) | +15 |
 | Clear public booking contact found | +15 |
 | High-value gig type (municipal/festival/private) | +15 |
 | Music style fit (80s, pop/rock, dance) | +10 |
-| Physical stage/room supports 6-piece band | +10 |
+| Physical stage/room supports 6-piece band *(field-verified only)* | +10 |
 | Warm connection or helpful insider notes | +5 |
 | No clear contact path found | -20 |
 | Wrong music programming (DJs only, acoustic only) | -20 |
@@ -104,6 +104,18 @@ python3 scripts/scout_agent_tool.py scout-leads.csv
 ### Check Summary Stats
 ```bash
 python3 scripts/scout_agent_tool.py --summary scout-leads.csv
+```
+
+### Triage Review Queue (Explainable Evidence Scoring)
+```bash
+python3 scripts/scout_agent_tool.py --triage scout-leads.csv
+python3 scripts/scout_agent_tool.py --triage --format json --min-score 70 scout-leads.csv
+```
+
+### Check Public Source URL Liveness
+```bash
+python3 scripts/scout_agent_tool.py --check-links scout-leads.csv
+python3 scripts/scout_agent_tool.py --check-links --record-evidence evidence/scout-evidence.jsonl scout-leads.csv
 ```
 
 ### Generate Weekly Markdown Report

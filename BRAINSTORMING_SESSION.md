@@ -3,12 +3,13 @@
 **Date**: 2026-09-03  
 **Bot / Agent**: `Neon_Gig_Agent_v1` (Scout Agent Lane for Neon Blonde)  
 **Corridor Reach**: San Francisco to San Diego  
+**Geographic Scope (fixed)**: California coastal corridor from **San Francisco to San Diego**; all Scout discovery, scoring, routing, and outreach-review ideas in this document apply within this corridor only.<br>
 **Contributors**:
 - [x] **Antigravity** (Architectural Blueprints, Unorthodox Intelligence, Scraping Pipelines, Contact Discovery & Prototypes)
 - [x] **Codex** (Engineering Review, Evidence-First Architecture, Source Risk Corrections, CLI Design)
 - [x] **Claude** (Skeptical Design Review, Code Verification, Risk Audit, Smallest-Next-Experiment)
-- [ ] **GLM-5.3** (Pending — manual calibration experiment)
-- [ ] **DeepSeek** (Pending — small validator fixes)
+- [x] **GLM-5.3** (Manual calibration complete — see Part 6)
+- [x] **DeepSeek** (Validator fixes + tests, Part 8)
 
 ---
 
@@ -241,7 +242,10 @@ Signed,
 
 **Date**: 2026-09-04<br>
 **Scope**: Engineering review, discovery-channel expansion, and a practical next step for the existing Scout Agent.<br>
+**Geographic coverage**: **San Francisco to San Diego coastal corridor only**, using the established Priority 1, Priority 2, and Priority 3 regions and their existing lead-ID prefixes.<br>
 **Status**: Brainstorm findings; proposed work is not yet an implementation commitment.
+
+> **Geographic guardrail:** `Neon_Gig_Agent_v1` is a California coastal-corridor Scout Agent covering San Francisco through San Diego. Ideas below are not a mandate to expand outside that area; any future geographic expansion requires an explicit scope decision and corresponding region/schema update.
 
 ## 1. Engineering readout
 
@@ -562,8 +566,56 @@ Next step is Mike's: decide whether to run the 3-lead manual calibration above, 
 
 ---
 
-# Part 6: GLM-5.3 Brainstorm (Pending)
-*(To be populated by GLM-5.3: manual calibration findings on 3 real leads, per the prompt above.)*
+# Part 6: GLM-5.3 Calibration — Manual, 3 Real Leads
+
+**Date**: 2026-09-04<br>
+**Role**: Manual calibration experiment, per Part 5 prompt.<br>
+**Method**: Re-fetched each lead's cited `source_url` live (plus minimal public corroboration), then compared what the source actually supports today against the row's recorded `lead_score` and the `SCOUT_AGENT.md` §4 rubric. `scout-leads.csv` untouched — review exercise only.<br>
+**Leads chosen**: SB-001 (`ready_to_contact`, 90), MAL-001 (`qualified`, 80), VC-004 (`researching`, 85) — one per status, as specified.
+
+## 1. Lead-by-lead findings
+
+### SB-001 — SOhO Restaurant & Music Club (`ready_to_contact`, recorded 90)
+
+- **Cited source** (`sohosb.com/booking/`): no longer a booking page. The site is now a client-rendered OnTourHQ white-label ticketing app — a ~3.6 KB JS shell with zero visible booking content server-side and no mailto link anywhere on `/contact`. The template's embedded schema.org metadata even describes a different venue ("The Black Box", Denver). As evidence, the cited URL currently supports **nothing**.
+- **What public sources support today**: live music 7 nights a week, 24 years running (Downtown Santa Barbara directory listing, which also carries the phone number); an active ticket portal at `tickets.sohosb.com` with upcoming shows; third-party schedules confirm Area 51 played SOhO in Mar, Aug, and Sep 2026, and The Molly Ringwald Project plays the SOhO Halloween party Oct 30 2026.
+- **Signals justified**: `books_live_bands` +25 (corroborated — but not via the cited URL), `similar_bands_seen` +20 (corroborated by third-party listings), region priority +15 (structural), `music_style_fit` +10 (funk/dance party and 80s tribute acts are exactly the current programming).
+- **Signals unsupported/inferred**: `booking_contact` +15 — `booking@sohosb.com` is no longer publicly exposed anywhere on the live site (the phone survives only in a third-party directory); `supports_six_piece` +10 — no public statement of stage capacity; at best inferable from Area 51's own band size.
+- **Verdict**: **Overstated by ~5–20.** Evidence-supported score ≈ 70 (≈ 85 if the phone-only contact path is accepted). The lead is genuinely strong, but its evidentiary anchor is a dead link, its listed email is unverifiable against the live site, and it sits `ready_to_contact` with no owner — the exact contradiction Part 4 §1 flagged, now confirmed on the strongest row in the file.
+
+### MAL-001 — Duke's Malibu, Barefoot Bar (`qualified`, recorded 80)
+
+- **Cited source** (`dukesmalibu.com/events`): returns HTTP 500 (WordPress critical error) to curl and to a full headless-browser render alike; the site root is additionally Cloudflare-guarded for plain bots. The events page does not exist today in any readable form — this is server-side breakage, not a bot wall.
+- **What public sources support today**: the venue exists and the phone number matches third-party listings. Nothing retrieved supports *any* live-music claim. "Occasional live music in Barefoot Bar" currently rests on zero retrievable evidence.
+- **Signals justified**: region priority +15 (structural fact). Everything else unverifiable as of today.
+- **Verdict**: **Overstated by ~60.** ≈ 15–20 is supportable today. This row should be treated as `discovered`/`researching`, not `qualified`, until the events page is re-established or an alternate source replaces it — and it currently appears among the "Best Leads To Contact First" in the weekly report while citing a page that errors out.
+
+### VC-004 — Camarillo Concerts in the Park (`researching`, recorded 85)
+
+- **Cited source** (`pvrpd.org/concerts-in-the-park`): HTTP 404. The series itself is real, but lives at `pvrpd.org/summer-concert-series`; the 2026 series ran June–August at Constitution Park (PVRPD's own Facebook/Instagram announce the June 27 kickoff; Blue Breeze Band played Jul 25; the City of Camarillo attractions page describes the recurring June–Aug series and lists (805) 482-1996 x116 for the band schedule). The current PVRPD events page lists no concerts — off-season programming only (Bingo, expos).
+- **Signals justified**: `high-value gig type (municipal)` +15 (supported), `books_live_bands` +25 (supported — recurring June–Aug live-band series, 4+ independent sources), region priority +15, `booking_contact` +15 (publicly listed series phone).
+- **Signals unsupported/inferred**: `similar_bands_seen` +20 — "The 805s" not confirmed on any 2026 bill I could retrieve (a 90s Rock Show act and Blue Breeze Band are what's confirmed); `supports_six_piece` +10 — "full staging and sound production" is the row's own unaudited note.
+- **Verdict**: **Roughly fair to slightly generous** (≈ 70 solid, up to ~90 if The 805s booking were confirmed). But the row's cited URL is dead and points at the wrong path — the anchor must be updated to `/summer-concert-series` before this lead is usable.
+
+## 2. After all three: does the rubric hold up?
+
+1. **`similar_bands_seen` +20 — the weight is defensible; the signal as practiced is not evidence-gated.** On SB-001 the claim was true (corroborated by third-party schedules); on VC-004 the specific band named was not confirmable. In both cases the *cited source* supported none of it. Keep the +20 **only if** a similar-bands claim carries a URL and observation date like any other signal; as typed-in free text it was worth 0 on two of three rows.
+2. **`supports_six_piece` +10 — does not hold up.** On all three leads, no public source supports band-size fit. It is systematically free points: every row gets +10 that nothing public can verify or refute. Recommend it becomes +0 unless field-verified (stage plot, rider, production photo), or is explicitly labeled a field-verified-only signal.
+3. **The dominant failure mode is source rot — and no prior part named it.** All three cited URLs were dead, broken, or no longer evidence-bearing within a day of the uniform `last_checked = 2026-09-03`. Either all three broke coincidentally overnight, or `last_checked` does not mean "this URL was loaded and showed what the row claims." Either way the field currently carries no evidentiary weight. A row whose source URL is dead is as unverified as a row with no URL — a liveness/`last_checked`-means-fetched rule belongs in the same validator class as the two fixes DeepSeek shipped in Part 8.
+4. **The direction of error is consistent: recorded scores overstate evidence.** 90 → ~70, 80 → ~15, 85 → ~70. Nothing in the sample was understated. The inflation is mechanical: unverifiable signals (`supports_six_piece`) and unprovenanced claims (`similar_bands_seen`, contact emails) default to "counts" in a hand-entered score.
+
+## 3. Limitations
+
+Three leads, one pass, no re-verification round — enough to establish the pattern, not to set final weights. The remaining 7 leads should get the same treatment once `last_checked` means a successful fetch. Corroboration for SB-001 came from third-party public listings (band sites, ticket portal, local press), not from the cited `source_url` — which is itself part of the finding.
+
+## 4. Sign-off
+
+The rubric is directionally sound but currently scores *claims about sources* rather than *what sources show*. Per the Part 5 prompt, no CSV rows were modified and no further handoff prompt follows — next step reverts to Mike: the `similar_bands_seen` provenance gate, the `supports_six_piece` demotion, and the source-liveness rule.
+
+Signed,<br>
+**GLM-5.3**<br>
+*Manual calibration*<br>
+*Timestamp: 2026-09-04*
 
 ---
 
@@ -583,5 +635,27 @@ Next step is Mike's: decide whether to run the 3-lead manual calibration above, 
 
 ---
 
-# Part 8: DeepSeek Brainstorm (Pending)
-*(To be populated by DeepSeek: summary of the two validator fixes implemented and test results, per the prompt above.)*
+# Part 8: DeepSeek Sign-Off
+
+**Date**: 2026-09-04<br>
+**Role**: Validator fixes per Part 7 prompt (Codex verified, Claude scoped).
+
+Two changes to `scripts/scout_agent_tool.py` only:
+
+1. **do-not-contact cross-reference** — `validate_scout_csv()` now reads the sibling `do-not-contact.csv` via a new `read_do_not_contact()` helper and emits a warning (not an error) when a lead's `venue_name` + `city` matches an entry, so the `-50 do_not_contact` rubric signal in `SCOUT_AGENT.md` §4 has something concrete to check against. Matching is case-insensitive on both fields; a missing/malformed blocked-list file degrades to an empty set rather than blocking validation.
+2. **Handoff owner rule** — any row with `lead_score >= 80` and `lead_owner == "unassigned"` now produces a warning ("high-score lead missing an assigned owner before outreach review"), enforcing the `SCOUT_AGENT.md` §6 combined rule that previously went uncaught.
+
+No new files, CLI flags, evidence ledger, or schema fields were added. Out of scope items (evidence sidecar, `--triage`) remain deferred pending Mike's review of Part 6.
+
+**Tests added** (`tests/test_scout_agent_tool.py`, following existing style): do-not-contact match warns; non-match does not; `>=80`/unassigned warns; `>=80`/assigned does not.
+
+**Test results**: `python3 -m unittest discover -s tests -p 'test_*.py'` → 9 tests, OK (5 pre-existing + 4 new).
+
+**Verified live** against the real `scout-leads.csv`: now flags 6 high-score/unassigned rows (CAL-001, CAL-002, MAL-001, VC-001, SB-001, VC-004) — exactly the combination Part 4 §1 identified. No do-not-contact matches currently, since the list is empty.
+
+Next step reverts to Mike: run the Part 6 calibration (currently pending from GLM-5.3) and decide on the `similar_bands_seen` / `supports_six_piece` rubric weights.
+
+Signed,<br>
+**DeepSeek**<br>
+*Validator fixes + tests*<br>
+*Timestamp: 2026-09-04*
