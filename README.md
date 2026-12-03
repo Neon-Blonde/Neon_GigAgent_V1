@@ -65,6 +65,24 @@ python3 -m unittest discover -s tests -p 'test_*.py'
 
 ---
 
+## Hermes Agent Profile & MCP Server
+
+`scripts/scout_mcp_server.py` exposes 11 FastMCP stdio tools (`scout_validate`, `scout_summary`, `scout_triage`, `scout_check_links`, `scout_generate_report`, `scout_search_leads`, `scout_get_lead`, `scout_upsert_lead`, `scout_add_evidence`, `scout_scoring_rubric`, `scout_read_region`) wired to the `neon_scout` Hermes profile (`deepseek-v4-pro`).
+
+```bash
+# Interactive Scout bot CLI
+neon_scout
+
+# Single-shot prompt
+neon_scout chat -q "Run scout_triage(only_flagged=True) and summarize Priority 1 gaps"
+
+# Weekly Monday 9:00 AM PT cron job
+hermes -p neon_scout cron list
+hermes -p neon_scout cron run 437e4809cd59
+```
+
+---
+
 ## Safety & Boundaries
 
 - **Scout scope**: Prospecting and intelligence only.

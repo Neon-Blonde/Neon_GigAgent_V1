@@ -7,8 +7,8 @@ Keep it concise. Record project state, meaningful changes, decisions, blockers, 
 ## Current State
 
 Last known status:
-- Agent named **`Neon_Gig_Agent_v1`** (Scout Agent lane for Neon Blonde). Repository migrated to `https://github.com/Neon-Blonde/Neon_GigAgent_V1`, tracking 41 California leads (`scout-leads.csv`) with Phase 1 evidence ledger (`evidence/scout-evidence.jsonl`, 104 records), URL liveness checks, and `--triage` CLI.
-- On 2026-12-02, all 7 high-score leads (`CAL-001`, `CAL-002`, `MAL-001`, `VC-001`, `SB-001`, `VC-004`, `SB-004`) were assigned to `Mike Miller`. Both HTTP 404 URLs (`CAL-002`, `VC-004`) were replaced with verified HTTP 200 official pages, `last_checked` updated to `2026-12-02`, liveness evidence appended, and `reports/2026-12-02-scout-report.md` regenerated. 5 non-404 unhealthy URLs remain (`MAL-001`, `VC-001`, `VC-002`, `VC-003`, `SB-001`).
+- Agent named **`Neon_Gig_Agent_v1`** (Scout Agent lane for Neon Blonde). Repository migrated to `https://github.com/Neon-Blonde/Neon_GigAgent_V1`, tracking 41 California leads (`scout-leads.csv`) with Phase 1 evidence ledger (`evidence/scout-evidence.jsonl`, 104 records), URL liveness checks, `--triage` CLI, and repo-backed FastMCP server (`scripts/scout_mcp_server.py`, 11 `scout_*` tools).
+- On 2026-12-02, all 7 high-score leads (`CAL-001`, `CAL-002`, `MAL-001`, `VC-001`, `SB-001`, `VC-004`, `SB-004`) were assigned to `Mike Miller`, both HTTP 404 URLs (`CAL-002`, `VC-004`) were fixed, and the `neon_scout` Hermes Agent profile (`deepseek-v4-pro`, `/Users/mike/.local/bin/neon_scout`, `neon-gig-scout` skill, and Monday 9:00 AM PT cron `437e4809cd59`) was wired and verified running on the host gateway. 5 non-404 unhealthy URLs remain (`MAL-001`, `VC-001`, `VC-002`, `VC-003`, `SB-001`).
 
 Current priority:
 - Remediate the remaining 5 non-404 unhealthy `source_url` entries (`MAL-001` HTTP 500, `VC-001` DNS error, `VC-002` HTTP 403, `VC-003` DNS error, `SB-001` JS shell) and authorize outreach drafts for healthy `ready_to_contact` leads (`CAL-001`, `CAL-002`).
@@ -391,6 +391,44 @@ python3 scripts/scout_agent_tool.py --triage scout-leads.csv --evidence evidence
 
 #### Next Step
 - Decide remediation for the 5 remaining non-404 unhealthy URLs (`MAL-001`, `VC-001`, `VC-002`, `VC-003`, `SB-001`) and approve outreach for `CAL-001` and `CAL-002`.
+
+### 2026-12-02 - Antigravity Agent (Hermes Profile & FastMCP Server)
+
+#### Goal
+- Wire up a standalone `neon_scout` Hermes Agent profile with a repo-backed FastMCP server, tailored `SOUL.md`, operating skill, and weekly automated Scout cron job.
+
+#### Context Read
+- `scripts/scout_agent_tool.py`
+- `tests/test_scout_agent_tool.py`
+- `README.md`
+- `ai/AI_WORKLOG.md`
+
+#### Changes Made
+- Built `scripts/scout_mcp_server.py` exposing 11 FastMCP stdio tools (`scout_validate`, `scout_summary`, `scout_triage`, `scout_check_links`, `scout_generate_report`, `scout_search_leads`, `scout_get_lead`, `scout_upsert_lead`, `scout_add_evidence`, `scout_scoring_rubric`, `scout_read_region`) with protected-status and path-traversal guardrails.
+- Added unit tests in `tests/test_scout_mcp_server.py` covering all 11 tools, CSV atomic writes, evidence appends, protected-status rejection, and FastMCP registration.
+- Created Hermes profile `neon_scout` (`deepseek-v4-pro`, CLI wrapper `/Users/mike/.local/bin/neon_scout`), configured `neon-gig-scout` MCP plus `crawl4ai-local`/`browse`, scoped `filesystem` to the repo, disabled unrelated/write-risk MCP servers (`apple-mail`, `apple-calendar`, `vapi`, `blender`, `composio`, etc.), appended the operating charter to `~/.hermes/profiles/neon_scout/SOUL.md`, and created `~/.hermes/profiles/neon_scout/skills/neon-gig-scout/SKILL.md`.
+- Scheduled weekly Monday 9:00 AM PT cron job `weekly-neon-scout` (`437e4809cd59`) with `--continuity` and `--deliver local`.
+- Documented Hermes usage in `README.md` and updated `ai/AI_WORKLOG.md`.
+
+#### Files Touched
+- `scripts/scout_mcp_server.py`
+- `tests/test_scout_mcp_server.py`
+- `README.md`
+- `ai/AI_WORKLOG.md`
+
+#### Commands Or Checks
+```txt
+python3 -m unittest discover -s tests -p 'test_*.py' -> 26 tests ran (25 ok, 1 skipped)
+/Users/mike/.hermes/hermes-agent/venv/bin/python -m unittest discover -s tests -p 'test_*.py' -> 26 tests ran, OK
+Live MCP stdio ClientSession test -> 11 tools listed, scout_summary returned total_leads: 41
+hermes -p neon_scout cron doctor -> 0 issues (1 active job, next run 2026-12-07T09:00:00-08:00)
+```
+
+#### Result
+- `neon_scout` is live on the multiplexed gateway with full Scout MCP tooling and weekly automation.
+
+#### Next Step
+- Invoke `neon_scout` interactively or trigger `hermes -p neon_scout cron run 437e4809cd59` when ready to run an on-demand Scout pass.
 
 
 
