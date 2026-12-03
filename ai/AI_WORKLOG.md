@@ -7,20 +7,20 @@ Keep it concise. Record project state, meaningful changes, decisions, blockers, 
 ## Current State
 
 Last known status:
-- Agent named **`Neon_Gig_Agent_v1`** (Scout Agent lane for Neon Blonde). Repository migrated to `https://github.com/Neon-Blonde/Neon_GigAgent_V1`, tracking 41 California leads (`scout-leads.csv`) with Phase 1 evidence ledger (`evidence/scout-evidence.jsonl`, 102 records), URL liveness checks, and `--triage` CLI (`cac30e9`).
-- On 2026-12-02, `--check-links` ran across all 41 leads (34 `ok`, 7 unhealthy among the original Sept 3 seed). `last_checked` was refreshed to `2026-12-02` for the 3 healthy stale leads (`CAL-001`, `MAL-002`, `SB-002`), leaving the 7 unhealthy URLs flagged for remediation, and `reports/2026-12-02-scout-report.md` was generated.
+- Agent named **`Neon_Gig_Agent_v1`** (Scout Agent lane for Neon Blonde). Repository migrated to `https://github.com/Neon-Blonde/Neon_GigAgent_V1`, tracking 41 California leads (`scout-leads.csv`) with Phase 1 evidence ledger (`evidence/scout-evidence.jsonl`, 104 records), URL liveness checks, and `--triage` CLI.
+- On 2026-12-02, all 7 high-score leads (`CAL-001`, `CAL-002`, `MAL-001`, `VC-001`, `SB-001`, `VC-004`, `SB-004`) were assigned to `Mike Miller`. Both HTTP 404 URLs (`CAL-002`, `VC-004`) were replaced with verified HTTP 200 official pages, `last_checked` updated to `2026-12-02`, liveness evidence appended, and `reports/2026-12-02-scout-report.md` regenerated. 5 non-404 unhealthy URLs remain (`MAL-001`, `VC-001`, `VC-002`, `VC-003`, `SB-001`).
 
 Current priority:
-- Assign `lead_owner` (`Mike Miller` or `Alfred Morlaes`) to the 7 unassigned high-score leads (`CAL-001`, `CAL-002`, `MAL-001`, `VC-001`, `SB-001`, `VC-004`, `SB-004`) and remediate the 7 unhealthy source URLs before outreach.
+- Remediate the remaining 5 non-404 unhealthy `source_url` entries (`MAL-001` HTTP 500, `VC-001` DNS error, `VC-002` HTTP 403, `VC-003` DNS error, `SB-001` JS shell) and authorize outreach drafts for healthy `ready_to_contact` leads (`CAL-001`, `CAL-002`).
 
 Next recommended action:
-- Mike to assign owners for the 7 unassigned high-score leads and decide remediation on the 7 flagged/unhealthy URLs (`CAL-002`, `MAL-001`, `VC-001`, `VC-002`, `VC-003`, `SB-001`, `VC-004`) shown in `reports/2026-12-02-scout-report.md` and `--triage`.
+- Mike to decide remediation for the 5 remaining unhealthy URLs and approve outreach drafts for `CAL-001` and `CAL-002`.
 
 Important warnings:
 - Hard rule: Scout leads are prospects only. Outreach, booking commitments, and calendar updates require Mike's explicit approval.
 
 Open questions:
-- Owner assignment (`Mike Miller` vs `Alfred Morlaes`) for `CAL-001`, `CAL-002`, `MAL-001`, `VC-001`, `SB-001`, `VC-004`, `SB-004`.
+- Remediation approach for the 5 remaining non-404 unhealthy URLs (`MAL-001`, `VC-001`, `VC-002`, `VC-003`, `SB-001`).
 
 ## Project Facts
 
@@ -356,6 +356,41 @@ python3 scripts/scout_agent_tool.py --report scout-leads.csv > reports/2026-12-0
 
 #### Next Step
 - Mike to assign `lead_owner` (`Mike Miller` or `Alfred Morlaes`) to the 7 unassigned high-score leads (`CAL-001`, `CAL-002`, `MAL-001`, `VC-001`, `SB-001`, `VC-004`, `SB-004`) and decide remediation for the 7 unhealthy URLs.
+
+### 2026-12-02 - Antigravity Agent (Owner Assignment & 404 Fixes)
+
+#### Goal
+- Assign `lead_owner` to `Mike Miller` on all 7 high-score leads and replace both HTTP 404 `source_url` entries (`CAL-002`, `VC-004`) with live official URLs.
+
+#### Context Read
+- `scout-leads.csv`
+- `evidence/scout-evidence.jsonl`
+- `ai/AI_WORKLOG.md`
+
+#### Changes Made
+- Assigned `lead_owner = Mike Miller` on `CAL-001`, `CAL-002`, `MAL-001`, `VC-001`, `SB-001`, `VC-004`, and `SB-004` in `scout-leads.csv`.
+- Replaced `CAL-002` `source_url` with `https://www.sagebrushcantina.com/this-months-events` and `VC-004` `source_url` with `https://www.pvrpd.org/summer-concert-series-band-application`, updating `last_checked` to `2026-12-02`.
+- Recorded 2 new `ok` HTTP 200 liveness evidence entries in `evidence/scout-evidence.jsonl` (104 total records, 0 errors).
+- Regenerated `reports/2026-12-02-scout-report.md` and updated `ai/AI_WORKLOG.md`.
+
+#### Files Touched
+- `scout-leads.csv`
+- `evidence/scout-evidence.jsonl`
+- `reports/2026-12-02-scout-report.md`
+- `ai/AI_WORKLOG.md`
+
+#### Commands Or Checks
+```txt
+python3 -m unittest discover -s tests -p 'test_*.py' -> 19 tests OK
+python3 scripts/scout_agent_tool.py scout-leads.csv -> status: "success", 0 owner warnings, 5 stale warnings
+python3 scripts/scout_agent_tool.py --triage scout-leads.csv --evidence evidence/scout-evidence.jsonl -> 0 high_score_unassigned flags
+```
+
+#### Result
+- All 7 high-score leads are owned by `Mike Miller` and both 404 URLs are resolved and verified HTTP 200 `ok`.
+
+#### Next Step
+- Decide remediation for the 5 remaining non-404 unhealthy URLs (`MAL-001`, `VC-001`, `VC-002`, `VC-003`, `SB-001`) and approve outreach for `CAL-001` and `CAL-002`.
 
 
 

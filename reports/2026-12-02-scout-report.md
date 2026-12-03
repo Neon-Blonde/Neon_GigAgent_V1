@@ -44,7 +44,7 @@
 ### Sagebrush Cantina (Calabasas, LA County) - Score: 85
 - **Gig Type**: club
 - **Contact**: Booking Manager (music@sagebrushcantina.com)
-- **Source URL**: [venue_calendar](https://www.sagebrushcantina.com/live-music)
+- **Source URL**: [venue_calendar](https://www.sagebrushcantina.com/this-months-events)
 - **Similar Bands**: The Spazmatics; Highway Starr; The 805 Social Club
 - **Notes**: Iconic Calabasas outdoor patio stage with high foot traffic and regular weekend party bands.
 
