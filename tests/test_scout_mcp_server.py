@@ -235,8 +235,16 @@ class ScoutMcpServerTests(unittest.TestCase):
         self.assertIn("VC-004", triage_md)
         self.assertIn("source_url_unhealthy", triage_md)
 
+    def test_suggested_prompt_builders_return_actionable_prompts(self):
+        self.assertIn("scout_check_links", sms.weekly_scout_pass())
+        self.assertIn("scout_triage", sms.triage_priority_gaps())
+        self.assertIn("ventura-county", sms.prospect_region("ventura-county"))
+        self.assertIn("Area 51", sms.prospect_peer_band("Area 51"))
+        self.assertIn("source_url_unhealthy", sms.fix_unhealthy_links())
+        self.assertIn("SB-001", sms.draft_pitch_for_review("SB-001"))
+
     @unittest.skipUnless(sms.mcp is not None, "fastmcp is only installed in Hermes venv Python")
-    def test_fastmcp_registers_all_eleven_tools(self):
+    def test_fastmcp_registers_all_eleven_tools_and_six_prompts(self):
         tools = asyncio.run(sms.mcp.list_tools())
         names = {t.name for t in tools}
         expected = {
@@ -253,6 +261,18 @@ class ScoutMcpServerTests(unittest.TestCase):
             "scout_read_region",
         }
         self.assertEqual(names, expected)
+
+        prompts = asyncio.run(sms.mcp.list_prompts())
+        prompt_names = {p.name for p in prompts}
+        expected_prompts = {
+            "weekly_scout_pass",
+            "triage_priority_gaps",
+            "prospect_region",
+            "prospect_peer_band",
+            "fix_unhealthy_links",
+            "draft_pitch_for_review",
+        }
+        self.assertEqual(prompt_names, expected_prompts)
 
 
 if __name__ == "__main__":

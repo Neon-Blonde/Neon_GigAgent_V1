@@ -535,6 +535,74 @@ def scout_read_region(region: str | None = None) -> dict[str, Any]:
     }
 
 
+def weekly_scout_pass() -> str:
+    """Suggested prompt: Run the full weekly Scout maintenance pass and write a dated report."""
+    return (
+        "Run the weekly Neon_Gig_Agent_v1 Scout maintenance pass:\n"
+        "1. Call scout_check_links(record_evidence=True, refresh_healthy_dates=True) across all leads.\n"
+        "2. Call scout_validate() and scout_triage(only_flagged=True).\n"
+        "3. Call scout_generate_report(write_to_reports=True).\n"
+        "4. Update ai/AI_WORKLOG.md with the run outcome.\n"
+        "Summarize newly unhealthy URLs, evidence gaps, and top ready_to_contact leads awaiting Mike Miller's outreach approval. "
+        "Never send outreach or set protected statuses (contacted, follow_up, warm, booked, converted_to_venue_agent)."
+    )
+
+
+def triage_priority_gaps() -> str:
+    """Suggested prompt: Inspect flagged triage gaps and unhealthy links grouped by region priority."""
+    return (
+        "Inspect current Scout triage gaps:\n"
+        "1. Call scout_validate() and scout_triage(only_flagged=True).\n"
+        "2. Group flagged leads by region_priority (Priority 1 first) and list exact unhealthy URLs, missing owners, and evidence-vs-score gaps.\n"
+        "3. Recommend the top 3 concrete fixes without modifying protected statuses or sending outreach."
+    )
+
+
+def prospect_region(region: str = "malibu-calabasas") -> str:
+    """Suggested prompt: Discover and qualify new public live music venues in a target California region."""
+    return (
+        f"Prospect public live music venues in region '{region}':\n"
+        f"1. Call scout_read_region('{region}') and scout_search_leads() to review existing leads and avoid duplicates.\n"
+        "2. Research public venue websites, calendars, Parks & Rec series, and Chamber listings using web/crawl4ai-local/browse.\n"
+        "3. Score candidates with scout_scoring_rubric() using verified public signals only.\n"
+        "4. Save new prospects via scout_upsert_lead() (status in discovered/researching/qualified/ready_to_contact, lead_owner='unassigned') "
+        "and log supporting observations via scout_add_evidence().\n"
+        "5. Run scout_validate() and summarize new leads added."
+    )
+
+
+def prospect_peer_band(band_name: str = "The Spazmatics") -> str:
+    """Suggested prompt: Mine public tour dates for a peer 80s/retro band to find proven rooms."""
+    return (
+        f"Discover proven venues from public tour dates for '{band_name}':\n"
+        f"1. Search public event listings, venue calendars, and public social posts for upcoming or recent California dates by '{band_name}'.\n"
+        "2. Call scout_search_leads() to deduplicate against existing venues in scout-leads.csv.\n"
+        "3. For newly discovered California venues, call scout_scoring_rubric(), save via scout_upsert_lead(), and log dated public proof via scout_add_evidence(signal='similar_bands_seen', ...).\n"
+        "4. Run scout_validate() and summarize newly discovered rooms."
+    )
+
+
+def fix_unhealthy_links() -> str:
+    """Suggested prompt: Find and replace unhealthy source_url entries with verified HTTP 200 official pages."""
+    return (
+        "Remediate unhealthy source_url entries:\n"
+        "1. Call scout_triage(only_flagged=True) and collect every lead flagged with source_url_unhealthy or stale_source.\n"
+        "2. For each flagged venue, locate its current public official website, live music calendar, or Parks & Rec application URL.\n"
+        "3. Update source_url via scout_upsert_lead() and verify with scout_check_links(lead_ids=[...], record_evidence=True, refresh_healthy_dates=True).\n"
+        "4. Only update last_checked when liveness_state == 'ok'. Report resolved vs still-blocked venues."
+    )
+
+
+def draft_pitch_for_review(lead_id: str = "CAL-001") -> str:
+    """Suggested prompt: Draft a Neon Blonde booking pitch email for Mike Miller's review only."""
+    return (
+        f"Draft a booking outreach pitch for lead '{lead_id}' for Mike Miller's review ONLY:\n"
+        f"1. Call scout_get_lead('{lead_id}') to inspect venue details, public contact, similar_bands_seen, notes, and evidence.\n"
+        "2. Draft a concise, high-energy Neon Blonde pitch email tailored to that room (citing verified peer bands and 6-piece full-band fit if supported by evidence).\n"
+        "3. Present Subject, To, and Body for Mike Miller's approval. Do NOT send any email and do NOT change status to contacted."
+    )
+
+
 TOOL_FUNCTIONS = [
     scout_validate,
     scout_summary,
@@ -549,10 +617,21 @@ TOOL_FUNCTIONS = [
     scout_read_region,
 ]
 
+PROMPT_FUNCTIONS = [
+    weekly_scout_pass,
+    triage_priority_gaps,
+    prospect_region,
+    prospect_peer_band,
+    fix_unhealthy_links,
+    draft_pitch_for_review,
+]
+
 mcp = FastMCP("neon-gig-scout") if FastMCP is not None else None
 if mcp is not None:
     for _fn in TOOL_FUNCTIONS:
         mcp.tool()(_fn)
+    for _pfn in PROMPT_FUNCTIONS:
+        mcp.prompt()(_pfn)
 
 
 if __name__ == "__main__":

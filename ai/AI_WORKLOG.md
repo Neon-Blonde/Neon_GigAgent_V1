@@ -7,8 +7,8 @@ Keep it concise. Record project state, meaningful changes, decisions, blockers, 
 ## Current State
 
 Last known status:
-- Agent named **`Neon_Gig_Agent_v1`** (Scout Agent lane for Neon Blonde). Repository migrated to `https://github.com/Neon-Blonde/Neon_GigAgent_V1`, tracking 41 California leads (`scout-leads.csv`) with Phase 1 evidence ledger (`evidence/scout-evidence.jsonl`, 104 records), URL liveness checks, `--triage` CLI, and repo-backed FastMCP server (`scripts/scout_mcp_server.py`, 11 `scout_*` tools).
-- On 2026-12-02, all 7 high-score leads (`CAL-001`, `CAL-002`, `MAL-001`, `VC-001`, `SB-001`, `VC-004`, `SB-004`) were assigned to `Mike Miller`, both HTTP 404 URLs (`CAL-002`, `VC-004`) were fixed, and the `neon_scout` Hermes Agent profile (`deepseek-v4-pro`, `/Users/mike/.local/bin/neon_scout`, `neon-gig-scout` skill, and Monday 9:00 AM PT cron `437e4809cd59`) was wired and verified running on the host gateway. 5 non-404 unhealthy URLs remain (`MAL-001`, `VC-001`, `VC-002`, `VC-003`, `SB-001`).
+- Agent named **`Neon_Gig_Agent_v1`** (Scout Agent lane for Neon Blonde). Repository migrated to `https://github.com/Neon-Blonde/Neon_GigAgent_V1`, tracking 41 California leads (`scout-leads.csv`) with Phase 1 evidence ledger (`evidence/scout-evidence.jsonl`, 104 records), URL liveness checks, `--triage` CLI, and repo-backed FastMCP server (`scripts/scout_mcp_server.py`, 11 `scout_*` tools + 6 suggested MCP prompts).
+- On 2026-12-02, all 7 high-score leads (`CAL-001`, `CAL-002`, `MAL-001`, `VC-001`, `SB-001`, `VC-004`, `SB-004`) were assigned to `Mike Miller`, both HTTP 404 URLs (`CAL-002`, `VC-004`) were fixed, and the `neon_scout` Hermes Agent profile (`deepseek-v4-pro`, `/Users/mike/.local/bin/neon_scout`, 6 `/scout-*` slash-command skills, custom welcome banner skin, interactive `menu`, and Monday 9:00 AM PT cron `437e4809cd59`) was wired and verified running on the host gateway. 5 non-404 unhealthy URLs remain (`MAL-001`, `VC-001`, `VC-002`, `VC-003`, `SB-001`).
 
 Current priority:
 - Remediate the remaining 5 non-404 unhealthy `source_url` entries (`MAL-001` HTTP 500, `VC-001` DNS error, `VC-002` HTTP 403, `VC-003` DNS error, `SB-001` JS shell) and authorize outreach drafts for healthy `ready_to_contact` leads (`CAL-001`, `CAL-002`).
@@ -429,6 +429,44 @@ hermes -p neon_scout cron doctor -> 0 issues (1 active job, next run 2026-12-07T
 
 #### Next Step
 - Invoke `neon_scout` interactively or trigger `hermes -p neon_scout cron run 437e4809cd59` when ready to run an on-demand Scout pass.
+
+### 2026-12-02 - Antigravity Agent (Suggested Prompts Integration)
+
+#### Goal
+- Build suggested prompts into `neon_scout` across MCP prompts, `/` slash-command skills, startup welcome banner skin, and interactive `SOUL.md` menu.
+
+#### Context Read
+- `scripts/scout_mcp_server.py`
+- `tests/test_scout_mcp_server.py`
+- `README.md`
+- `ai/AI_WORKLOG.md`
+
+#### Changes Made
+- Added 6 MCP prompt builders (`weekly_scout_pass`, `triage_priority_gaps`, `prospect_region`, `prospect_peer_band`, `fix_unhealthy_links`, `draft_pitch_for_review`) to `scripts/scout_mcp_server.py` and tests to `tests/test_scout_mcp_server.py`.
+- Enabled `tools.prompts: true` on `neon-gig-scout` and `display.skin: neon_scout` in `~/.hermes/profiles/neon_scout/config.yaml`.
+- Created 6 slash-command skills (`scout-triage`, `scout-weekly`, `scout-prospect`, `scout-fix-links`, `scout-pitch-review`, `scout-report`), custom skin `~/.hermes/profiles/neon_scout/skins/neon_scout.yaml`, and appended `Suggested Prompts Menu` to `~/.hermes/profiles/neon_scout/SOUL.md`.
+- Updated `README.md` and `ai/AI_WORKLOG.md`.
+
+#### Files Touched
+- `scripts/scout_mcp_server.py`
+- `tests/test_scout_mcp_server.py`
+- `README.md`
+- `ai/AI_WORKLOG.md`
+
+#### Commands Or Checks
+```txt
+python3 -m unittest discover -s tests -p 'test_*.py' -> 27 tests ran (26 ok, 1 skipped)
+/Users/mike/.hermes/hermes-agent/venv/bin/python -m unittest discover -s tests -p 'test_*.py' -> 27 tests ran, OK
+Live MCP stdio ClientSession -> 11 tools + 6 prompts verified
+load_skin('neon_scout') -> loaded Neon Scout welcome banner cleanly
+hermes -p neon_scout skills list -> all 6 scout-* skills + neon-gig-scout enabled
+```
+
+#### Result
+- `neon_scout` exposes suggested prompts in its startup welcome banner, `/` slash-command autocomplete, MCP prompt endpoints, and interactive `menu` command.
+
+#### Next Step
+- Run `neon_scout` and use any `/scout-*` slash command or type `menu`.
 
 
 
